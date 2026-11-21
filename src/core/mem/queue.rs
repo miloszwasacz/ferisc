@@ -161,7 +161,6 @@ mod push {
     use super::*;
     use crate::core::mem::entry::EntryBuilder;
     use crate::seq::{Outcome, Substage};
-    use std::convert::Infallible;
 
     pub(in crate::core::mem) struct Push<'a, T> {
         buf: &'a mut VecDeque<QueueEntry<T>>,
@@ -189,7 +188,7 @@ mod push {
                 type In = EntryBuilder<$meta>;
                 type Out = ();
                 type Extra = Entry<$meta>;
-                type Err = Infallible;
+                type Err = !;
 
                 fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
                     if self.buf.len() < self.max_size {

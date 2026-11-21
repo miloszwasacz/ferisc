@@ -9,7 +9,6 @@ use crate::core::{
     uop::InferUop,
 };
 use crate::seq::{Outcome, Substage};
-use std::convert::Infallible;
 
 mod rename_dispatch {
     use super::*;
@@ -54,7 +53,7 @@ mod rename_dispatch {
         type In = IUop<T>;
         type Out = ();
         type Extra = (usize, IUop<T>);
-        type Err = Infallible;
+        type Err = !;
 
         fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
             self.0

@@ -15,7 +15,6 @@ mod input {
     };
     use crate::mem::Addr;
     use crate::seq::{Outcome, Substage};
-    use std::convert::Infallible;
 
     pub struct In<'a> {
         predecode: &'a mut PredecodeUnit,
@@ -45,7 +44,7 @@ mod input {
         type In = FetchPacket;
         type Out = ();
         type Extra = Extra;
-        type Err = Infallible;
+        type Err = !;
 
         fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
             let FetchPacket {

@@ -2,7 +2,6 @@ pub use self::dispatch::Dispatch;
 pub use self::issue::Issue;
 use super::Rs;
 use crate::seq::{Outcome, Substage};
-use std::convert::Infallible;
 
 mod dispatch {
     use super::*;
@@ -38,7 +37,7 @@ mod dispatch {
         type In = U;
         type Out = ();
         type Extra = U;
-        type Err = Infallible;
+        type Err = !;
 
         fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
             //TODO Make RSs operation-specific (ALU, AGU, BR, etc.)
@@ -82,7 +81,7 @@ mod issue {
         type In = ();
         type Out = U::Issued;
         type Extra = (&'a mut Rs<U>, usize);
-        type Err = Infallible;
+        type Err = !;
 
         //TODO More than one issue per clock cycle?
         fn start(&mut self, (): Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {

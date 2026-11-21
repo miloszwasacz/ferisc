@@ -4,7 +4,6 @@ use super::entry::{Entry, Ld, St};
 use super::{DMem, MemSubsystem};
 use crate::core::{ee::rob, uop::fence::Fence};
 use crate::seq::{Outcome, Substage};
-use std::convert::Infallible;
 
 mod dispatch {
     use super::*;
@@ -70,7 +69,7 @@ mod dispatch {
         type In = rob::Uop<DUop>;
         type Out = Option<AddrHandle>;
         type Extra = Meta;
-        type Err = Infallible;
+        type Err = !;
 
         fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
             let Self::In { uop, handle } = input;

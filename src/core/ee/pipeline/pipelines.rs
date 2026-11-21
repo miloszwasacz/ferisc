@@ -4,7 +4,6 @@ use super::stats::Stats;
 use super::*;
 use crate::core::{ee::rob::Flushed, uop::commit::Dest};
 use crate::seq::{Outcome, Substage};
-use std::convert::Infallible;
 
 macro_rules! pipelines {
     (($d:tt) $( $kind:ident ),*) => {
@@ -227,7 +226,7 @@ mod rename_dispatch {
             type In = DUop;
             type Out = RUop;
             type Extra = Option<Meta>;
-            type Err = Infallible;
+            type Err = !;
 
             fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
                 match input.kind {
@@ -269,7 +268,7 @@ mod rename_dispatch {
             type In = rob::Uop<DUop>;
             type Out = ();
             type Extra = Meta;
-            type Err = Infallible;
+            type Err = !;
 
             fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
                 let Self::In { uop, handle } = input;
@@ -385,7 +384,7 @@ mod commit {
         type In = Committed;
         type Out = Committed;
         type Extra = Option<Dest>;
-        type Err = Infallible;
+        type Err = !;
 
         fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
             match input {

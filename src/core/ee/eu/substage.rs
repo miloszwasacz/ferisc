@@ -4,7 +4,6 @@ use crate::core::{
     uop::execute::{Execute, Jump, WriteReg},
 };
 use crate::seq::{Outcome, Substage};
-use std::convert::Infallible;
 
 pub struct Issue<'a, U: Uop, J, W> {
     eu: &'a mut Eu<U>,
@@ -31,7 +30,7 @@ impl<'a, U: Uop, J: Jump, W: WriteReg<U::Reg>> Substage for Issue<'a, U, J, W> {
     type In = U;
     type Out = ();
     type Extra = (U, Fns<J, W>);
-    type Err = Infallible;
+    type Err = !;
 
     fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
         match self.fns.take() {

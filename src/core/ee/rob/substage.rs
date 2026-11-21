@@ -2,7 +2,6 @@ pub use self::commit::Commit;
 pub use self::dispatch::Dispatch;
 use crate::core::ee::rob::{Rob, entry::Entry};
 use crate::seq::{Outcome, Substage};
-use std::convert::Infallible;
 
 mod dispatch {
     use super::*;
@@ -31,7 +30,7 @@ mod dispatch {
         type In = rename::Uop;
         type Out = Uop<dispatch::Uop>;
         type Extra = Meta;
-        type Err = Infallible;
+        type Err = !;
 
         fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
             let entry = Entry::new(input);
@@ -255,7 +254,7 @@ mod commit {
         type In = ();
         type Out = Committed;
         type Extra = Meta;
-        type Err = Infallible;
+        type Err = !;
 
         fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
             let Some(pop) = self.inner.as_mut().map(|inner| &mut inner.pop) else {

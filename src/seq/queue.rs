@@ -477,7 +477,6 @@ mod pop {
 
 mod push {
     use super::*;
-    use std::convert::Infallible;
 
     /// A pipeline [`Substage`] for pushing items into a [`Queue`].
     pub struct Push<'a, T> {
@@ -503,7 +502,7 @@ mod push {
         type In = T;
         type Out = ();
         type Extra = T;
-        type Err = Infallible;
+        type Err = !;
 
         fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
             if self.new.len() < self.max_size {
@@ -528,7 +527,6 @@ mod tests {
 
     mod helpers {
         use super::*;
-        use std::convert::Infallible;
 
         pub fn make_queue<T>() -> Queue<T> {
             Queue::new(NonZeroUsize::new(4).unwrap())
@@ -557,7 +555,7 @@ mod tests {
             type In = T;
             type Out = ();
             type Extra = T;
-            type Err = Infallible;
+            type Err = !;
 
             fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
                 Outcome::Ok((), input)

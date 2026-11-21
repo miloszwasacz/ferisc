@@ -16,7 +16,6 @@ mod input {
     };
     use crate::mem::Addr;
     use crate::seq::{Outcome, Substage, queue::Push};
-    use std::convert::Infallible;
     use std::slice::Iter;
 
     pub struct In<'a, 'g, D> {
@@ -53,7 +52,7 @@ mod input {
         type In = Predecoded;
         type Out = ();
         type Extra = Meta;
-        type Err = Infallible;
+        type Err = !;
 
         fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
             let Some(decoder) = self.decoders.as_mut().and_then(Iter::next) else {

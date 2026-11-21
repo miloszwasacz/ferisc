@@ -6,7 +6,6 @@ use crate::core::reg::{
     phys::{Prf, RegDest},
 };
 use crate::seq::{Outcome, Substage};
-use std::convert::Infallible;
 
 struct RatSubstage<'a, T: ArchReg> {
     rat: &'a mut Rat<T>,
@@ -67,7 +66,7 @@ mod rename {
         type In = Infer<DUop, T>;
         type Out = Infer<RUop, T>;
         type Extra = Option<RenameMeta<T>>;
-        type Err = Infallible;
+        type Err = !;
 
         fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
             let rat = &mut self.0.rat;
@@ -153,7 +152,7 @@ mod commit {
         type In = RegDest<T>;
         type Out = ();
         type Extra = RegDest<T>;
-        type Err = Infallible;
+        type Err = !;
 
         fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
             match self.0.prf[*input].try_read() {
