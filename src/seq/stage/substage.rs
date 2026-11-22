@@ -97,19 +97,58 @@ impl<T, E> From<Result<T, E>> for Outcome<T, (), E> {
 pub struct Compose<L, R>(L, R);
 
 impl<L, R> Compose<L, R> {
-    pub fn new<T, E>(left: L, right: R) -> Self
+    pub fn new<T>(left: L, right: R) -> Self
     where
-        L: Substage<Out = T, Err: Into<E>>,
-        R: Substage<In = T, Err = E>,
+        L: Substage<Out = T>,
+        R: Substage<In = T, Err = !>,
     {
         Self(left, right)
     }
 }
 
-impl<L, R, T, E> Substage for Compose<L, R>
+impl<L, R, T> Substage for Compose<L, R>
 where
-    L: Substage<Out = T, Err: Into<E>>,
-    R: Substage<In = T, Err = E>,
+    L: Substage<Out = T>,
+    R: Substage<In = T, Err = !>,
+{
+    type In = L::In;
+    type Out = R::Out;
+    type Extra = (L::Extra, R::Extra);
+    type Err = L::Err;
+
+    fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
+        match self.0.start(input) {
+            Outcome::Ok(value, left) => match self.1.start(value) {
+                Outcome::Ok(output, right) => Outcome::Ok(output, (left, right)),
+                Outcome::Stop => Outcome::Stop,
+            },
+            Outcome::Stop => Outcome::Stop,
+            Outcome::Err(err) => Outcome::Err(err),
+        }
+    }
+
+    fn finish(&mut self, extra: Self::Extra) {
+        self.1.finish(extra.1);
+        self.0.finish(extra.0);
+    }
+}
+
+pub struct ComposeFallible<L, R>(L, R);
+
+impl<L, R> ComposeFallible<L, R> {
+    pub fn new<T, E>(left: L, right: R) -> Self
+    where
+        L: Substage<Out = T, Err = E>,
+        R: Substage<In = T, Err: Into<E>>,
+    {
+        Self(left, right)
+    }
+}
+
+impl<L, R, T, E> Substage for ComposeFallible<L, R>
+where
+    L: Substage<Out = T, Err = E>,
+    R: Substage<In = T, Err: Into<E>>,
 {
     type In = L::In;
     type Out = R::Out;
@@ -118,9 +157,13 @@ where
 
     fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
         match self.0.start(input) {
-            Outcome::Ok(value, left) => self.1.start(value).map_meta(|right| (left, right)),
+            Outcome::Ok(value, left) => match self.1.start(value) {
+                Outcome::Ok(output, right) => Outcome::Ok(output, (left, right)),
+                Outcome::Stop => Outcome::Stop,
+                Outcome::Err(err) => Outcome::Err(err.into()),
+            },
             Outcome::Stop => Outcome::Stop,
-            Outcome::Err(err) => Outcome::Err(err.into()),
+            Outcome::Err(err) => Outcome::Err(err),
         }
     }
 
