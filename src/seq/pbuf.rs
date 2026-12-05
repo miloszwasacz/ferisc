@@ -193,7 +193,7 @@ impl<T: Clone, P> Clone for Pbuf<T, P> {
     /// Creates a duplicate of the priority buffer with the currently stored data.
     ///
     /// Note that the new instance only has the same current value, not any new
-    /// data scheduled with [`Self::write`].
+    /// data scheduled with [`Self::write()`].
     ///
     /// # Examples
     ///
@@ -314,7 +314,7 @@ mod debug {
     /// Internal debug state for [`Pbuf`] that enforces write constraints in debug builds.
     ///
     /// Tracks which priorities have been used in the current clock cycle and whether
-    /// [`read_bypassed`](Pbuf::read_bypassed) has been called, so that invalid writes
+    /// [`read_bypassed()`](Pbuf::read_bypassed) has been called, so that invalid writes
     /// (duplicate priorities or writes after bypass) can be caught early.
     #[derive(Debug, Educe)]
     #[educe(Default)]
@@ -324,19 +324,19 @@ mod debug {
         /// Records all priorities written in the current clock cycle
         /// to detect duplicate priority writes.
         phist: Vec<P>,
-        /// Flag set when [`read_bypassed`](Pbuf::read_bypassed) is called, to prevent
+        /// Flag set when [`read_bypassed()`](Pbuf::read_bypassed) is called, to prevent
         /// lower-priority writes afterward.
         bypassed: Cell<bool>,
     }
 
     impl<P> Debug<P> {
-        /// Returns whether [`read_bypassed`](Pbuf::read_bypassed) has been called
+        /// Returns whether [`read_bypassed()`](Pbuf::read_bypassed) has been called
         /// in the current clock cycle.
         pub fn bypassed(&self) -> bool {
             self.bypassed.get()
         }
 
-        /// Marks that [`read_bypassed`](Pbuf::read_bypassed) has been called in the
+        /// Marks that [`read_bypassed()`](Pbuf::read_bypassed) has been called in the
         /// current clock cycle, preventing lower-priority writes afterward.
         pub fn mark_bypassed(&self) {
             self.bypassed.set(true);

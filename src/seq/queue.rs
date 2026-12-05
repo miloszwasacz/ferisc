@@ -312,7 +312,7 @@ impl<T: Sequential> Queue<T> {
     /// on both the queue and the contained elements.
     ///
     /// This method first finalizes the queue itself, then calls
-    /// [`Sequential::finish_cycle`] on each contained element. Use this version
+    /// [`Sequential::finish_cycle()`] on each contained element. Use this version
     /// when `T` implements [`Sequential`]; otherwise, use the trait method directly.
     ///
     /// # Examples

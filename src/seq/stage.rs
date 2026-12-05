@@ -9,9 +9,9 @@ pub mod substage;
 /// a single-clock-cycle operation. It is most useful for paths between two queues
 /// with some kind of transformation applied, such as decoding or register renaming.
 ///
-/// The stage is lazy: calling methods like [`substage`](PipelineStage::substage),
-/// [`map`](PipelineStage::map), etc. only builds the definition. Processing begins
-/// only when [`execute`](PipelineStage::execute) or [`try_execute`](PipelineStage::try_execute)
+/// The stage is lazy: calling methods like [`substage()`](PipelineStage::substage),
+/// [`map()`](PipelineStage::map), etc. only builds the definition. Processing begins
+/// only when [`execute()`](PipelineStage::execute) or [`try_execute()`](PipelineStage::try_execute)
 /// is called.
 ///
 /// During execution, all substages are evaluated in order. If every substage
@@ -22,7 +22,7 @@ pub mod substage;
 /// Creating a whole pipeline can be done using a DSL defined by the
 /// [`ferisc_macros::pipeline!`](ferisc_macros::pipeline) macro.
 ///
-/// For usage examples, see [`PipelineStage::execute`].
+/// For usage examples, see [`PipelineStage::execute()`].
 pub struct PipelineStage<S>(S);
 
 impl<S> PipelineStage<S> {
@@ -33,7 +33,7 @@ impl<S> PipelineStage<S> {
     /// (i.e., a `Substage<In = ()>`).
     ///
     /// The stage definition is lazy: no processing occurs until
-    /// [`execute`](PipelineStage::execute) or [`try_execute`](PipelineStage::try_execute)
+    /// [`execute()`](PipelineStage::execute) or [`try_execute()`](PipelineStage::try_execute)
     /// is called.
     ///
     /// Usually, construction of a [`PipelineStage`] is started using
@@ -90,9 +90,9 @@ impl<S> PipelineStage<S> {
     ///
     /// The substages are applied sequentially to the elements processed by the
     /// pipeline stage in the order of their definition. For more information on
-    /// the execution guarantees, see the [`PipelineStage::try_execute`] method.
+    /// the execution guarantees, see the [`PipelineStage::try_execute()`] method.
     ///
-    /// For a fallible variant, see [`PipelineStage::fallible_substage`].
+    /// For a fallible variant, see [`PipelineStage::fallible_substage()`].
     ///
     /// # Example
     ///
@@ -162,9 +162,9 @@ impl<S> PipelineStage<S> {
     ///
     /// The substages are applied sequentially to the elements processed by the
     /// pipeline stage in the order of their definition. For more information on
-    /// the execution guarantees, see the [`PipelineStage::try_execute`] method.
+    /// the execution guarantees, see the [`PipelineStage::try_execute()`] method.
     ///
-    /// For an infallible variant, see [`PipelineStage::substage`].
+    /// For an infallible variant, see [`PipelineStage::substage()`].
     ///
     /// # Example
     ///
@@ -250,7 +250,7 @@ impl<S> PipelineStage<S> {
     }
 
     /// Adds a new infallible [`Substage`] which transforms the elements from
-    /// one type to another, similar to [`Iterator::map`].
+    /// one type to another, similar to [`Iterator::map()`].
     ///
     /// # Example
     ///
@@ -293,7 +293,7 @@ impl<S> PipelineStage<S> {
     }
 
     /// Adds a new infallible [`Substage`] which clones the elements,
-    /// similar to [`Iterator::cloned`].
+    /// similar to [`Iterator::cloned()`].
     ///
     /// Use this when the previous substage yields references, and you need
     /// owned values for a downstream substage.
@@ -339,7 +339,7 @@ impl<S> PipelineStage<S> {
     }
 
     /// Adds a new infallible [`Substage`] which copies the elements,
-    /// similar to [`Iterator::copied`].
+    /// similar to [`Iterator::copied()`].
     ///
     /// Use this when the previous substage yields references to `Copy` types,
     /// and you need owned values for a downstream substage.
@@ -389,7 +389,7 @@ impl<S> PipelineStage<S> {
     /// This method is a helper function to convert the never type into an
     /// arbitrary error type `E`. This is useful when chaining an infallible
     /// producer (like a queue pop) with a fallible downstream substage via
-    /// [`fallible_substage`](PipelineStage::fallible_substage).
+    /// [`fallible_substage()`](PipelineStage::fallible_substage).
     ///
     /// # Example
     ///
@@ -464,7 +464,7 @@ impl<S> PipelineStage<S> {
     }
 
     /// Converts the pipeline stage's error to another type, similar to
-    /// [`Result::map_err`].
+    /// [`Result::map_err()`].
     ///
     /// Use this when the error type produced by a substage needs to be adapted
     /// to match the error type expected by a downstream substage.
@@ -655,7 +655,7 @@ impl<S> PipelineStage<S> {
 
     /// Executes the pipeline stage without producing an error.
     ///
-    /// This is a more restricted version of [`PipelineStage::try_execute`],
+    /// This is a more restricted version of [`PipelineStage::try_execute()`],
     /// which cannot produce an error (the error type is `!`, the never type).
     /// Use this when you know the pipeline stage cannot fail.
     ///

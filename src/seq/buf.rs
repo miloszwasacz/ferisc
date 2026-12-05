@@ -162,7 +162,7 @@ impl<T: Clone> Clone for Buf<T> {
     /// Creates of duplicate of the buffer with the currently stored data.
     ///
     /// Note that the new instance only has the same current value, not any new
-    /// data scheduled with [`Self::write`].
+    /// data scheduled with [`Self::write()`].
     ///
     /// # Examples
     ///

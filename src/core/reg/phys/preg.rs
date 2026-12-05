@@ -117,7 +117,7 @@ impl<T: Default> PhysReg<T> {
     ///
     /// # Imperativeness
     ///
-    /// See [`Buf::read_bypassed`] for clarification on the order in which this
+    /// See [`Buf::read_bypassed()`] for clarification on the order in which this
     /// method can be called in relation to other methods.
     ///
     /// # Examples
