@@ -1,9 +1,9 @@
-pub use self::input::In;
-pub use self::output::Out;
+pub use self::pop::Pop;
+pub use self::push::Push;
 use super::DecodeUnit;
 use crate::core::uop::decode::Uop;
 
-mod input {
+mod push {
     use super::*;
     use crate::core::{
         Mode,
@@ -15,12 +15,12 @@ mod input {
         },
     };
     use crate::mem::Addr;
-    use crate::seq::{Outcome, Substage, queue::Push};
+    use crate::seq::{Outcome, Substage, queue};
     use std::slice::Iter;
 
-    pub struct In<'a, 'g, D> {
+    pub struct Push<'a, 'g, D> {
         decoders: Option<Iter<'a, D>>,
-        queue: Push<'a, Uop>,
+        queue: queue::Push<'a, Uop>,
         addr_gen: addr_gen::Lock<'g>,
         csrf: &'a CsrFile,
         mode: Mode,
@@ -31,7 +31,7 @@ mod input {
         jump: Option<Addr>,
     }
 
-    impl<'a, 'g, D: Decoder> In<'a, 'g, D> {
+    impl<'a, 'g, D: Decoder> Push<'a, 'g, D> {
         pub(in crate::core::fe::decode) fn new(
             decode: &'a mut DecodeUnit<D>,
             addr_gen: addr_gen::Lock<'g>,
@@ -48,7 +48,7 @@ mod input {
         }
     }
 
-    impl<'a, 'g, D: Decoder> Substage for In<'a, 'g, D> {
+    impl<'a, 'g, D: Decoder> Substage for Push<'a, 'g, D> {
         type In = Predecoded;
         type Out = ();
         type Extra = Meta;
@@ -107,28 +107,32 @@ mod input {
     }
 }
 
-mod output {
+mod pop {
     use super::*;
-    use crate::seq::{SimpleSubStage, queue::Pop};
+    use crate::seq::{Outcome, Substage, queue};
 
-    pub struct Out<'a>(Pop<'a, Uop>);
+    pub struct Pop<'a>(queue::Pop<'a, Uop>);
 
-    impl<'a> Out<'a> {
+    impl<'a> Pop<'a> {
         pub(in crate::core::fe::decode) fn new<D>(decode: &'a mut DecodeUnit<D>) -> Self {
             Self(decode.out_queue.pop(decode.width))
         }
     }
 
-    impl<'a> SimpleSubStage for Out<'a> {
-        type In = <Pop<'a, Uop> as SimpleSubStage>::In;
-        type Out = <Pop<'a, Uop> as SimpleSubStage>::Out;
+    impl<'a> Substage for Pop<'a> {
+        type In = <queue::Pop<'a, Uop> as Substage>::In;
+        type Out = <queue::Pop<'a, Uop> as Substage>::Out;
+        type Extra = <queue::Pop<'a, Uop> as Substage>::Extra;
+        type Err = <queue::Pop<'a, Uop> as Substage>::Err;
 
-        fn start(&mut self, input: Self::In) -> Option<Self::Out> {
+        #[inline(always)]
+        fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
             self.0.start(input)
         }
 
-        fn finish(&mut self) {
-            self.0.finish()
+        #[inline(always)]
+        fn finish(&mut self, extra: Self::Extra) {
+            self.0.finish(extra)
         }
     }
 }

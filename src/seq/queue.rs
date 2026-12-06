@@ -1,6 +1,6 @@
 pub use self::pop::Pop;
 pub use self::push::Push;
-use super::{Clearable, Outcome, Sequential, SimpleSubStage, Substage};
+use super::{Clearable, Outcome, Sequential, Substage};
 use educe::Educe;
 use std::collections::VecDeque;
 use std::num::NonZeroUsize;
@@ -17,7 +17,7 @@ use std::num::NonZeroUsize;
 /// # use ferisc::seq::{Queue, Clearable, Sequential, Substage, IntoPipelineStage};
 /// use std::num::NonZeroUsize;
 /// # mod __private {
-/// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+/// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
 /// #     include!("queue/test_helpers.rs");
 /// # }
 /// # use __private::*;
@@ -120,7 +120,7 @@ impl<T> Queue<T> {
     /// # use ferisc::seq::{Queue, Sequential, Substage, IntoPipelineStage};
     /// use std::num::NonZeroUsize;
     /// # mod __private {
-    /// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+    /// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
     /// #     include!("queue/test_helpers.rs");
     /// # }
     /// # use __private::*;
@@ -170,7 +170,7 @@ impl<T> Queue<T> {
     /// # use ferisc::seq::{Queue, Sequential, Substage, IntoPipelineStage};
     /// use std::num::NonZeroUsize;
     /// # mod __private {
-    /// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+    /// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
     /// #     include!("queue/test_helpers.rs");
     /// # }
     /// # use __private::*;
@@ -227,7 +227,7 @@ impl<T> Queue<T> {
     /// # use ferisc::seq::{Queue, Sequential, Substage, IntoPipelineStage};
     /// use std::num::NonZeroUsize;
     /// # mod __private {
-    /// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+    /// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
     /// #     include!("queue/test_helpers.rs");
     /// # }
     /// # use __private::*;
@@ -274,7 +274,7 @@ impl<T> Queue<T> {
     /// # use ferisc::seq::{Queue, Sequential, Substage, IntoPipelineStage};
     /// use std::num::NonZeroUsize;
     /// # mod __private {
-    /// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+    /// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
     /// #     include!("queue/test_helpers.rs");
     /// # }
     /// # use __private::*;
@@ -321,7 +321,7 @@ impl<T: Sequential> Queue<T> {
     /// # use ferisc::seq::{Buf, Queue, Sequential, Substage, IntoPipelineStage};
     /// use std::num::NonZeroUsize;
     /// # mod __private {
-    /// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+    /// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
     /// #     include!("queue/test_helpers.rs");
     /// # }
     /// # use __private::*;
@@ -404,7 +404,7 @@ impl<T> Clearable for Queue<T> {
     /// # use ferisc::seq::{Queue, Clearable, Sequential, Substage, IntoPipelineStage};
     /// use std::num::NonZeroUsize;
     /// # mod __private {
-    /// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+    /// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
     /// #     include!("queue/test_helpers.rs");
     /// # }
     /// # use __private::*;
@@ -451,15 +451,17 @@ mod pop {
         }
     }
 
-    impl<'a, T> SimpleSubStage for Pop<'a, T> {
+    impl<'a, T> Substage for Pop<'a, T> {
         type In = ();
         type Out = &'a T;
+        type Extra = ();
+        type Err = !;
 
-        fn start(&mut self, (): Self::In) -> Option<Self::Out> {
-            self.items.next()
+        fn start(&mut self, (): Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
+            self.items.next().into()
         }
 
-        fn finish(&mut self) {
+        fn finish(&mut self, (): Self::Extra) {
             *self.popped += 1;
         }
     }

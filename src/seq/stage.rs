@@ -1,5 +1,5 @@
 use self::substage::{Cloned, Compose, ComposeFallible, Copied, Map, MapErr};
-pub use self::substage::{Outcome, SimpleSubStage, Substage};
+pub use self::substage::{Outcome, Substage};
 
 pub mod substage;
 
@@ -46,7 +46,7 @@ impl<S> PipelineStage<S> {
     /// use ferisc::seq::{Queue, PipelineStage, IntoPipelineStage, Substage, Sequential};
     /// use std::num::NonZeroUsize;
     /// # mod __private {
-    /// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+    /// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
     /// #     include!("queue/test_helpers.rs");
     /// # }
     /// # use __private::*;
@@ -100,7 +100,7 @@ impl<S> PipelineStage<S> {
     /// use ferisc::seq::{Queue, PipelineStage, IntoPipelineStage, Outcome, Substage, Sequential};
     /// use std::num::NonZeroUsize;
     /// # mod __private {
-    /// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+    /// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
     /// #     include!("queue/test_helpers.rs");
     /// # }
     /// # use __private::*;
@@ -173,7 +173,7 @@ impl<S> PipelineStage<S> {
     /// use std::num::NonZeroUsize;
     /// use std::assert_matches;
     /// # mod __private {
-    /// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+    /// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
     /// #     include!("queue/test_helpers.rs");
     /// # }
     /// # use __private::*;
@@ -258,7 +258,7 @@ impl<S> PipelineStage<S> {
     /// use ferisc::seq::{Queue, PipelineStage, IntoPipelineStage, Substage, Sequential};
     /// use std::num::NonZeroUsize;
     /// # mod __private {
-    /// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+    /// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
     /// #     include!("queue/test_helpers.rs");
     /// # }
     /// # use __private::*;
@@ -304,7 +304,7 @@ impl<S> PipelineStage<S> {
     /// use ferisc::seq::{Queue, PipelineStage, IntoPipelineStage, Substage, Sequential};
     /// use std::num::NonZeroUsize;
     /// # mod __private {
-    /// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+    /// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
     /// #     include!("queue/test_helpers.rs");
     /// # }
     /// # use __private::*;
@@ -350,7 +350,7 @@ impl<S> PipelineStage<S> {
     /// use ferisc::seq::{Queue, PipelineStage, IntoPipelineStage, Substage, Sequential};
     /// use std::num::NonZeroUsize;
     /// # mod __private {
-    /// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+    /// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
     /// #     include!("queue/test_helpers.rs");
     /// # }
     /// # use __private::*;
@@ -398,7 +398,7 @@ impl<S> PipelineStage<S> {
     /// use std::num::NonZeroUsize;
     /// use std::assert_matches;
     /// # mod __private {
-    /// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+    /// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
     /// #     include!("queue/test_helpers.rs");
     /// # }
     /// # use __private::*;
@@ -475,7 +475,7 @@ impl<S> PipelineStage<S> {
     /// use ferisc::seq::{Queue, PipelineStage, IntoPipelineStage, Outcome, Substage, Sequential};
     /// use std::num::NonZeroUsize;
     /// # mod __private {
-    /// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+    /// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
     /// #     include!("queue/test_helpers.rs");
     /// # }
     /// # use __private::*;
@@ -563,7 +563,7 @@ impl<S> PipelineStage<S> {
     /// use std::num::NonZeroUsize;
     /// use std::assert_matches;
     /// # mod __private {
-    /// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+    /// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
     /// #     include!("queue/test_helpers.rs");
     /// # }
     /// # use __private::*;
@@ -665,7 +665,7 @@ impl<S> PipelineStage<S> {
     /// use ferisc::seq::{Queue, PipelineStage, IntoPipelineStage, Substage, Sequential};
     /// use std::num::NonZeroUsize;
     /// # mod __private {
-    /// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+    /// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
     /// #     include!("queue/test_helpers.rs");
     /// # }
     /// # use __private::*;
@@ -714,7 +714,7 @@ impl<S> PipelineStage<S> {
 /// use ferisc::seq::{Queue, PipelineStage, IntoPipelineStage, Substage, Sequential};
 /// use std::num::NonZeroUsize;
 /// # mod __private {
-/// #     use ferisc::seq::{Queue, Sequential, SimpleSubStage, IntoPipelineStage};
+/// #     use ferisc::seq::{Queue, IntoPipelineStage, Substage, Outcome, Sequential} ;
 /// #     include!("queue/test_helpers.rs");
 /// # }
 /// # use __private::*;

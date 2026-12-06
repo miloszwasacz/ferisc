@@ -1,4 +1,4 @@
-use self::substage::{In, Out};
+use self::substage::{Pop, Push};
 use crate::core::{
     Mode,
     csr::{CsrFile, m::misa::Mxl},
@@ -40,17 +40,17 @@ impl<D: Decoder> DecodeUnit<D> {
         }
     }
 
-    pub fn r#in<'a, 'g>(
+    pub fn push<'a, 'g>(
         &'a mut self,
         addr_gen: addr_gen::Lock<'g>,
         csrf: &'a CsrFile,
         mode: Mode,
-    ) -> In<'a, 'g, D> {
-        In::new(self, addr_gen, csrf, mode)
+    ) -> Push<'a, 'g, D> {
+        Push::new(self, addr_gen, csrf, mode)
     }
 
-    pub fn out(&mut self) -> Out<'_> {
-        Out::new(self)
+    pub fn pop(&mut self) -> Pop<'_> {
+        Pop::new(self)
     }
 }
 

@@ -1,4 +1,4 @@
-use self::substage::{In, Out};
+use self::substage::{Pop, Push};
 use crate::core::uop::predecode::Predecoded;
 use crate::seq::{Buf, Clearable, Sequential};
 use const_format::str_repeat;
@@ -43,12 +43,12 @@ impl PredecodeUnit {
         }
     }
 
-    pub fn r#in(&mut self) -> In<'_> {
-        In::new(self)
+    pub fn push(&mut self) -> Push<'_> {
+        Push::new(self)
     }
 
-    pub fn out(&mut self) -> Out<'_> {
-        Out::new(self)
+    pub fn pop(&mut self) -> Pop<'_> {
+        Pop::new(self)
     }
 }
 

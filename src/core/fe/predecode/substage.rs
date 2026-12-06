@@ -1,10 +1,11 @@
-pub use self::input::In;
-pub use self::output::Out;
+pub use self::pop::Pop;
+pub use self::push::Push;
 use super::PredecodeUnit;
 use crate::core::uop::predecode::Predecoded;
+use crate::seq::{Outcome, Substage};
 use std::collections::VecDeque;
 
-mod input {
+mod push {
     use super::*;
     use crate::core::{
         fe::predecode::CrossBlock,
@@ -14,9 +15,8 @@ mod input {
         },
     };
     use crate::mem::Addr;
-    use crate::seq::{Outcome, Substage};
 
-    pub struct In<'a> {
+    pub struct Push<'a> {
         predecode: &'a mut PredecodeUnit,
         cb: CrossBlock,
     }
@@ -26,7 +26,7 @@ mod input {
         cb: CrossBlock,
     }
 
-    impl<'a> In<'a> {
+    impl<'a> Push<'a> {
         pub(in crate::core::fe::predecode) fn new(predecode: &'a mut PredecodeUnit) -> Self {
             debug_assert!(
                 predecode.out_queue.len == predecode.out_queue.len(),
@@ -40,7 +40,7 @@ mod input {
         }
     }
 
-    impl<'a> Substage for In<'a> {
+    impl<'a> Substage for Push<'a> {
         type In = FetchPacket;
         type Out = ();
         type Extra = Extra;
@@ -127,25 +127,24 @@ mod input {
         }
     }
 
-    impl Drop for In<'_> {
+    impl Drop for Push<'_> {
         fn drop(&mut self) {
             self.predecode.cross_block.write(self.cb);
         }
     }
 }
 
-mod output {
+mod pop {
     use super::*;
-    use crate::seq::SimpleSubStage;
     use std::collections::vec_deque::Iter;
     use std::iter::Take;
 
-    pub struct Out<'a> {
+    pub struct Pop<'a> {
         queue: Take<Iter<'a, Predecoded>>,
         popped: &'a mut usize,
     }
 
-    impl<'a> Out<'a> {
+    impl<'a> Pop<'a> {
         pub(in crate::core::fe::predecode) fn new(predecode: &'a mut PredecodeUnit) -> Self {
             debug_assert_eq!(
                 predecode.state.popped, 0,
@@ -160,15 +159,17 @@ mod output {
         }
     }
 
-    impl<'a> SimpleSubStage for Out<'a> {
+    impl<'a> Substage for Pop<'a> {
         type In = ();
         type Out = &'a Predecoded;
+        type Extra = ();
+        type Err = !;
 
-        fn start(&mut self, (): Self::In) -> Option<Self::Out> {
-            self.queue.next()
+        fn start(&mut self, (): Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
+            self.queue.next().into()
         }
 
-        fn finish(&mut self) {
+        fn finish(&mut self, (): Self::Extra) {
             *self.popped += 1;
         }
     }

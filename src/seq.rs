@@ -1,7 +1,7 @@
 pub use self::buf::Buf;
 pub use self::pbuf::Pbuf;
 pub use self::queue::Queue;
-pub use self::stage::{IntoPipelineStage, Outcome, PipelineStage, SimpleSubStage, Substage};
+pub use self::stage::{IntoPipelineStage, Outcome, PipelineStage, Substage};
 
 mod buf;
 mod pbuf;

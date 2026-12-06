@@ -1,7 +1,7 @@
 use super::{FetchUnit, Req, ReqState, State};
 use crate::core::{fe::addr_gen, mem::hierarchy::IMem, uop::fetch::FetchPacket};
 use crate::mem::{Addr, LdReq};
-use crate::seq::SimpleSubStage;
+use crate::seq::{Outcome, Substage};
 use std::mem::{replace, take};
 
 pub struct Out<'a, 'g, M: IMem> {
@@ -36,11 +36,13 @@ impl<'a, 'g, M: IMem> Out<'a, 'g, M> {
     }
 }
 
-impl<'a, 'g, M: IMem> SimpleSubStage for Out<'a, 'g, M> {
+impl<'a, 'g, M: IMem> Substage for Out<'a, 'g, M> {
     type In = ();
     type Out = FetchPacket;
+    type Extra = ();
+    type Err = !;
 
-    fn start(&mut self, (): Self::In) -> Option<Self::Out> {
+    fn start(&mut self, (): Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
         macro_rules! set_req {
             ($v:expr) => {{
                 let old = replace(&mut self.fetch.req, $v);
@@ -48,11 +50,11 @@ impl<'a, 'g, M: IMem> SimpleSubStage for Out<'a, 'g, M> {
             }};
         }
         if self.done {
-            return None;
+            return Outcome::Stop;
         }
 
         match take(&mut self.fetch.req) {
-            ReqState::None => None,
+            ReqState::None => Outcome::Stop,
             ReqState::InProgress(Req { addr, handle, pred }) => {
                 match self.imem.take_if_ready(handle) {
                     Ok(bytes) => {
@@ -61,11 +63,11 @@ impl<'a, 'g, M: IMem> SimpleSubStage for Out<'a, 'g, M> {
                         // Cache in case further stages stall
                         set_req!(ReqState::Cached(pkt.clone()));
 
-                        Some(pkt)
+                        Outcome::Ok(pkt, ())
                     }
                     Err(handle) => {
                         set_req!(ReqState::InProgress(Req { addr, handle, pred }));
-                        None
+                        Outcome::Stop
                     }
                 }
             }
@@ -73,12 +75,12 @@ impl<'a, 'g, M: IMem> SimpleSubStage for Out<'a, 'g, M> {
                 // Cache in case further stages stall
                 set_req!(ReqState::Cached(pkt.clone()));
 
-                Some(pkt)
+                Outcome::Ok(pkt, ())
             }
         }
     }
 
-    fn finish(&mut self) {
+    fn finish(&mut self, (): Self::Extra) {
         let req = take(&mut self.fetch.req);
         debug_assert!(matches!(req, ReqState::Cached(_)));
         self.done = true;

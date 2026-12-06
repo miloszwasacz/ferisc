@@ -8,31 +8,6 @@ pub trait Substage {
     fn finish(&mut self, extra: Self::Extra);
 }
 
-pub trait SimpleSubStage {
-    type In;
-    type Out;
-
-    fn start(&mut self, input: Self::In) -> Option<Self::Out>;
-    fn finish(&mut self);
-}
-
-impl<S: SimpleSubStage> Substage for S {
-    type In = S::In;
-    type Out = S::Out;
-    type Extra = ();
-    type Err = !;
-
-    #[inline(always)]
-    fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
-        self.start(input).into()
-    }
-
-    #[inline(always)]
-    fn finish(&mut self, (): Self::Extra) {
-        self.finish();
-    }
-}
-
 #[must_use]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Outcome<O, M, E = !> {

@@ -68,16 +68,16 @@ impl<H: MemHierarchy, D: Decoder> Core<H, D> {
                 self.fetch
                     .out(addr_gen.clone(), imem.deref_mut())
                     .into_pipeline_stage()
-                    .substage(self.predecode.r#in())
+                    .substage(self.predecode.push())
             },
 
             // Decode
             stage {
                 self.predecode
-                    .out()
+                    .pop()
                     .into_pipeline_stage()
                     .copied()
-                    .substage(self.decode.r#in(addr_gen.clone(), &self.csrf, mode))
+                    .substage(self.decode.push(addr_gen.clone(), &self.csrf, mode))
             },
 
             select self.rob.access(&mut self.csrf) {
@@ -87,7 +87,7 @@ impl<H: MemHierarchy, D: Decoder> Core<H, D> {
                     stage {
                         let (rename, dispatch) = self.pipelines.rename_and_dispatch();
                         self.decode
-                            .out()
+                            .pop()
                             .into_pipeline_stage()
                             .copied()
                             .substage(rename)

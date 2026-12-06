@@ -282,7 +282,6 @@ mod commit {
                     ),
                 },
                 Outcome::Stop => Outcome::Stop,
-                Outcome::Err(err) => Outcome::Err(err),
             }
         }
 
@@ -331,12 +330,16 @@ mod commit {
                     // Write CSRs
                     self.csrf.mcause.implicit_write(cause.into());
                     self.csrf.mepc.implicit_write(epc.into());
-                    todo!("trap handling (cause: {})", cause);
 
-                    //TODO Check ISA if this privilege elevation is correct
-                    write_mode(Mode::M);
-                    self.flush.write(Flush::All, FlushPriority::Commit);
-                    // addr_gen.commit(todo!());
+                    #[allow(unreachable_code)]
+                    {
+                        todo!("trap handling (cause: {})", cause);
+
+                        //TODO Check ISA if this privilege elevation is correct
+                        write_mode(Mode::M);
+                        self.flush.write(Flush::All, FlushPriority::Commit);
+                        // addr_gen.commit(todo!());
+                    }
 
                     // Exceptions don't count as retired
                 }

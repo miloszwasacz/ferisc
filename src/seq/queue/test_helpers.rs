@@ -1,13 +1,15 @@
 #[allow(unused)]
 pub(super) struct Producer<I>(pub I);
 
-impl<I: Iterator> SimpleSubStage for Producer<I> {
+impl<I: Iterator> Substage for Producer<I> {
     type In = ();
     type Out = I::Item;
-    fn start(&mut self, (): Self::In) -> Option<Self::Out> {
-        self.0.next()
+    type Extra = ();
+    type Err = !;
+    fn start(&mut self, (): Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
+        self.0.next().into()
     }
-    fn finish(&mut self) {}
+    fn finish(&mut self, (): Self::Extra) {}
 }
 
 #[allow(unused)]

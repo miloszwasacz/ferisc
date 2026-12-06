@@ -114,7 +114,6 @@ mod dispatch {
 mod commit {
     use super::*;
     use crate::core::mem::fence::FencePop;
-    use crate::seq::SimpleSubStage;
 
     pub struct Commit<'a>(FencePop<'a>);
 
@@ -124,17 +123,22 @@ mod commit {
         }
     }
 
-    impl<'a> SimpleSubStage for Commit<'a> {
+    impl<'a> Substage for Commit<'a> {
         type In = Fence;
         type Out = ();
+        type Extra = ();
+        type Err = !;
 
-        fn start(&mut self, input: Self::In) -> Option<Self::Out> {
-            SimpleSubStage::start(&mut self.0, ())
+        #[inline(always)]
+        fn start(&mut self, input: Self::In) -> Outcome<Self::Out, Self::Extra, Self::Err> {
+            self.0
+                .start(())
                 .map(|fence| debug_assert_eq!(**fence, input, "inconsistent order of fences"))
         }
 
-        fn finish(&mut self) {
-            SimpleSubStage::finish(&mut self.0)
+        #[inline(always)]
+        fn finish(&mut self, (): Self::Extra) {
+            self.0.finish(());
         }
     }
 }
